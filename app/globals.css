@@ -1,0 +1,121 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Dawn palette — pre-dawn indigo warming into sunrise gold. Grounded in
+     Subuh (dawn prayer), the keystone category of this app, rather than a
+     generic "productivity blue". */
+  --color-background: #f5f6f4;
+  --color-foreground: #1c2333;
+
+  --color-card: #ffffff;
+  --color-card-foreground: #1c2333;
+
+  --color-primary: #d99a3e;
+  --color-primary-foreground: #1c2333;
+  --color-primary-soft: #f6e6c4;
+
+  --color-secondary: #3d4b7a;
+  --color-secondary-foreground: #ffffff;
+  --color-secondary-soft: #dee2ef;
+
+  --color-muted: #eceae2;
+  --color-muted-foreground: #6b7057;
+
+  --color-border: #e3e2da;
+
+  --color-success: #4c8065;
+  --color-success-foreground: #ffffff;
+  --color-success-soft: #dfead5;
+
+  --color-destructive: #b6584a;
+  --color-destructive-foreground: #ffffff;
+  --color-destructive-soft: #f2dcd6;
+
+  --radius-card: 1.25rem;
+  --radius-chip: 0.875rem;
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html,
+  body {
+    height: 100%;
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    overscroll-behavior-y: none;
+  }
+
+  input,
+  textarea {
+    font-size: 16px; /* prevents iOS Safari from auto-zooming on focus */
+  }
+}
+
+@layer utilities {
+  .shadow-soft {
+    box-shadow:
+      0 1px 2px rgba(28, 35, 51, 0.05),
+      0 8px 24px -8px rgba(28, 35, 51, 0.12);
+  }
+
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .safe-top {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+@keyframes sheet-slide-in {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes sheet-slide-out {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(100%);
+  }
+}
+@keyframes overlay-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes overlay-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
