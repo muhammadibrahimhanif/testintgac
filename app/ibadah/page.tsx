@@ -69,7 +69,12 @@ export default function IbadahPage() {
       <CategorySelector value={categoryId} onChange={setCategoryId} />
 
       <div className="rounded-xl border border-border bg-card px-3 py-2 text-[12px] leading-relaxed text-muted-foreground">
-        <span className="font-semibold text-foreground">Keterangan:</span> {PRAYER_LEGEND_ITEMS}
+        <p className="font-semibold text-foreground">Keterangan:</p>
+        <ul role="list" className="mt-1 space-y-0.5">
+          {PRAYER_LEGEND_ITEMS.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
       </div>
 
       <MemberStatusList

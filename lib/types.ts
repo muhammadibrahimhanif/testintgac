@@ -49,7 +49,14 @@ export const STATUS_LABEL: Record<StatusCode, string> = {
   dapur: "Dapur",
 };
 
-export const PRAYER_LEGEND_ITEMS = `${STATUS_SYMBOL.hadir}=${STATUS_LABEL.hadir} ${STATUS_SYMBOL.absen}=${STATUS_LABEL.absen} ${STATUS_SYMBOL.izin}=${STATUS_LABEL.izin} ${STATUS_SYMBOL.cuti}=${STATUS_LABEL.cuti} ${UNRECORDED_SYMBOL}=kosong ${STATUS_SYMBOL.dapur}=${STATUS_LABEL.dapur}`;
+export const PRAYER_LEGEND_ITEMS = [
+  `${STATUS_SYMBOL.hadir}=${STATUS_LABEL.hadir}`,
+  `${STATUS_SYMBOL.absen}=${STATUS_LABEL.absen}`,
+  `${STATUS_SYMBOL.izin}=${STATUS_LABEL.izin}`,
+  `${STATUS_SYMBOL.cuti}=${STATUS_LABEL.cuti}`,
+  `${UNRECORDED_SYMBOL}=kosong`,
+  `${STATUS_SYMBOL.dapur}=${STATUS_LABEL.dapur}`,
+];
 
 /** date (YYYY-MM-DD) -> record */
 export interface DutyDayRecord {

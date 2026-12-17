@@ -48,7 +48,13 @@ export function formatDutyMessage(record: DutyDayRecord, members: Member[]): str
  *   Adly (i)✅✅✅
  *   ...
  *
- *   _Keterangan:_ ✅=Hadir ❌=Tidak Hadir (i)=Izin #=Cuti ()=kosong 👨‍🍳=Dapur
+ *   _Keterangan:_
+ *   ✅=Hadir
+ *   ❌=Tidak Hadir
+ *   (i)=Izin
+ *   #=Cuti
+ *   ()=kosong
+ *   👨‍🍳=Dapur
  */
 export function formatPrayerMessage(
   startDate: string,
@@ -78,7 +84,7 @@ export function formatPrayerMessage(
     lines.push("");
   }
 
-  lines.push(`_Keterangan:_ ${PRAYER_LEGEND_ITEMS}`);
+  lines.push("_Keterangan:_", ...PRAYER_LEGEND_ITEMS);
   return lines.join("\n");
 }
 
