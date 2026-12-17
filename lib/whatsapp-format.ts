@@ -1,6 +1,7 @@
 import { DUTY_AREAS, PRAYER_CATEGORIES } from "./constants";
 import { dateRange, formatIndoDate, formatIndoRange } from "./date-utils";
 import {
+  PRAYER_LEGEND_ITEMS,
   STATUS_SYMBOL,
   UNRECORDED_SYMBOL,
   type DutyDayRecord,
@@ -77,7 +78,7 @@ export function formatPrayerMessage(
     lines.push("");
   }
 
-  lines.push("_Keterangan:_ ✅=Hadir ❌=Tidak Hadir (i)=Izin #=Cuti ()=kosong 👨‍🍳=Dapur");
+  lines.push(`_Keterangan:_ ${PRAYER_LEGEND_ITEMS}`);
   return lines.join("\n");
 }
 

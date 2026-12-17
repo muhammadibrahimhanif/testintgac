@@ -10,7 +10,7 @@ import { RecapGenerator } from "@/components/ibadah/recap-generator";
 import { useLocalStorage } from "@/hooks/use-local-storage";
 import { DEFAULT_MEMBERS, LEADERSHIP_PERIOD, PRAYER_CATEGORIES, STORAGE_KEYS } from "@/lib/constants";
 import { clampDate, formatIndoDate, todayStr } from "@/lib/date-utils";
-import type { Member, PrayerRecords, StatusCode } from "@/lib/types";
+import { PRAYER_LEGEND_ITEMS, type Member, type PrayerRecords, type StatusCode } from "@/lib/types";
 
 export default function IbadahPage() {
   const [today, setToday] = useState<string | null>(null);
@@ -67,6 +67,10 @@ export default function IbadahPage() {
       </Card>
 
       <CategorySelector value={categoryId} onChange={setCategoryId} />
+
+      <div className="rounded-xl border border-border bg-card px-3 py-2 text-[12px] leading-relaxed text-muted-foreground">
+        <span className="font-semibold text-foreground">Keterangan:</span> {PRAYER_LEGEND_ITEMS}
+      </div>
 
       <MemberStatusList
         members={ibadahMembers}
