@@ -65,9 +65,24 @@ export function formatIndoDate(dateStr: string): string {
   return `${d} ${MONTHS_ID[m - 1]} ${y}`;
 }
 
+/** 0 = Minggu, 1 = Senin, ..., 4 = Kamis, ..., 6 = Sabtu */
+export function getUtcWeekday(dateStr: string): number {
+  return toUtcNoon(dateStr).getUTCDay();
+}
+
+/**
+ * Default schedule for Rooftop duty (Opsi A):
+ * alternating days with Thursday always active (Senin, Kamis, Sabtu ->
+ * 19, 21, 24, 26, 28, 31 Des & 2 Jan).
+ */
+export function isDefaultRooftopDay(dateStr: string): boolean {
+  const day = getUtcWeekday(dateStr);
+  return day === 1 || day === 4 || day === 6;
+}
+
 /** "Kamis, 18 Juli 2026" */
 export function formatIndoDateFull(dateStr: string): string {
-  const weekday = WEEKDAYS_ID[toUtcNoon(dateStr).getUTCDay()];
+  const weekday = WEEKDAYS_ID[getUtcWeekday(dateStr)];
   return `${weekday}, ${formatIndoDate(dateStr)}`;
 }
 

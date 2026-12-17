@@ -1,5 +1,5 @@
 import { DUTY_AREAS } from "./constants";
-import { addDays } from "./date-utils";
+import { addDays, isDefaultRooftopDay } from "./date-utils";
 import type { DutyArea, DutyDayRecord, DutySchedule, Member } from "./types";
 
 // Tiny seeded PRNG (mulberry32) so the whole generation — including which
@@ -31,9 +31,43 @@ function shuffle<T>(arr: T[], rand: () => number): T[] {
   return out;
 }
 
-/** One greedy pass: fills every area's slots by lowest-tally-first, in the given area order. */
+/**
+ * Splits `totalMembers` across `areas` using largest-remainder allocation:
+ * - 13 members with Rooftop ON  (weights 4,3,3,3) -> 4, 3, 3, 3
+ * - 13 members with Rooftop OFF (weights 4,3,3)   -> 5, 4, 4
+ */
+export function computeAreaCapacities(areas: DutyArea[], totalMembers: number): Map<string, number> {
+  const capacities = new Map<string, number>();
+  if (areas.length === 0) return capacities;
+
+  const totalWeight = areas.reduce((sum, a) => sum + a.weight, 0);
+  if (totalWeight <= 0) {
+    for (const a of areas) capacities.set(a.id, 0);
+    return capacities;
+  }
+
+  const shares = areas.map((area, index) => {
+    const exact = (area.weight / totalWeight) * totalMembers;
+    const base = Math.floor(exact);
+    return { id: area.id, base, remainder: exact - base, index };
+  });
+
+  const remaining = totalMembers - shares.reduce((sum, s) => sum + s.base, 0);
+  const byRemainder = [...shares].sort(
+    (a, b) => b.remainder - a.remainder || a.index - b.index
+  );
+  for (let i = 0; i < remaining; i++) {
+    byRemainder[i % byRemainder.length].base++;
+  }
+
+  for (const s of shares) capacities.set(s.id, s.base);
+  return capacities;
+}
+
+/** One greedy pass: fills every active area's slots by lowest-tally-first, in the given area order. */
 function attemptAssignment(
   areaOrder: DutyArea[],
+  capacities: Map<string, number>,
   members: Member[],
   tally: Map<string, Map<string, number>>,
   areaYesterdayOf: Map<string, string>,
@@ -44,8 +78,9 @@ function attemptAssignment(
   let conflicts = 0;
 
   for (const area of areaOrder) {
+    const cap = capacities.get(area.id) ?? 0;
     assignments[area.id] = [];
-    for (let slot = 0; slot < area.capacity; slot++) {
+    for (let slot = 0; slot < cap && pool.length > 0; slot++) {
       let eligible = pool.filter((m) => areaYesterdayOf.get(m.id) !== area.id);
       if (eligible.length === 0) {
         eligible = pool; // truly no option left — relax for just this slot
@@ -65,41 +100,39 @@ function attemptAssignment(
 }
 
 /**
- * Generates one day's duty roster.
- *
- * Rules implemented:
- * - Every member is assigned to exactly one area (capacities sum to the
- *   member count, so nobody sits out).
- * - "Distribute fairly across the period": each area slot is filled by
- *   whichever eligible member has done that area the fewest times so far
- *   this period (ties broken by the seeded RNG).
- * - "Avoid the same person/same area on consecutive days, whenever
- *   possible": since every member is only ever barred from the single
- *   area they had *yesterday* (out of four areas), a fully conflict-free
- *   assignment always exists — but a single greedy pass in a *fixed*
- *   area order can still paint itself into a corner on whichever area is
- *   processed last, since by then the leftover pool is whatever's left
- *   with no say in the matter. So this retries the greedy pass with a
- *   freshly shuffled area order (still driven by the same seeded RNG, so
- *   the overall result stays deterministic for a given date) until it
- *   finds a zero-conflict attempt, and only falls back to the
- *   least-bad attempt in the essentially-impossible case that none of
- *   the retries land on zero.
+ * Generates one day's duty roster:
+ * - Fixed members (`fixedArea`, e.g. Yazid -> Asrama) are always placed in their fixed area.
+ * - Remaining active piket members (`includePiket && !fixedArea`) are distributed across active
+ *   random areas (`Pantry Atas`, `Meja Makan`, `Meja Belajar`, and `Rooftop` when enabled),
+ *   balancing cumulative area counts across the period and avoiding back-to-back repeats.
  */
 export function generateDutyDay(
   date: string,
   members: Member[],
-  history: DutySchedule
+  history: DutySchedule,
+  options?: { includeRooftop?: boolean; seedSalt?: string }
 ): DutyDayRecord {
-  const rand = mulberry32(seedFromString(date));
+  const includeRooftop = options?.includeRooftop ?? isDefaultRooftopDay(date);
+  const activeRandomAreas = DUTY_AREAS.filter(
+    (a) => !a.fixedOnly && (!a.optional || includeRooftop)
+  );
+  const fixedAreas = DUTY_AREAS.filter((a) => a.fixedOnly);
+
+  const piketMembers = members.filter((m) => m.includePiket);
+  const fixedMembers = piketMembers.filter((m) => Boolean(m.fixedArea));
+  const randomMembers = piketMembers.filter((m) => !m.fixedArea);
+
+  const rand = mulberry32(
+    seedFromString(`${date}:${includeRooftop ? "rt" : "no-rt"}:${options?.seedSalt ?? ""}`)
+  );
 
   const tally = new Map<string, Map<string, number>>();
-  for (const m of members) {
-    tally.set(m.id, new Map(DUTY_AREAS.map((a) => [a.id, 0])));
+  for (const m of randomMembers) {
+    tally.set(m.id, new Map(activeRandomAreas.map((a) => [a.id, 0])));
   }
   for (const [recordDate, record] of Object.entries(history)) {
     if (recordDate >= date) continue;
-    for (const area of DUTY_AREAS) {
+    for (const area of activeRandomAreas) {
       for (const memberId of record.assignments[area.id] ?? []) {
         const memberTally = tally.get(memberId);
         if (memberTally) memberTally.set(area.id, (memberTally.get(area.id) ?? 0) + 1);
@@ -111,24 +144,43 @@ export function generateDutyDay(
   const areaYesterdayOf = new Map<string, string>();
   if (yesterday) {
     for (const area of DUTY_AREAS) {
+      if (area.fixedOnly) continue;
       for (const memberId of yesterday.assignments[area.id] ?? []) {
         areaYesterdayOf.set(memberId, area.id);
       }
     }
   }
 
+  const capacities = computeAreaCapacities(activeRandomAreas, randomMembers.length);
+
   let best: { assignments: Record<string, string[]>; conflicts: number } | null = null;
   const MAX_ATTEMPTS = 300;
   for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
-    const areaOrder = shuffle(DUTY_AREAS, rand);
-    // Tally is only read (lowestCount lookups), never mutated mid-attempt,
-    // so every attempt starts from the same fairness baseline — retries
-    // explore different *orderings*, not different fairness states.
-    const result = attemptAssignment(areaOrder, members, tally, areaYesterdayOf, rand);
+    const areaOrder = shuffle(activeRandomAreas, rand);
+    const result = attemptAssignment(areaOrder, capacities, randomMembers, tally, areaYesterdayOf, rand);
     if (!best || result.conflicts < best.conflicts) best = result;
     if (best.conflicts === 0) break;
   }
 
-  return { date, assignments: best!.assignments, hadConflicts: best!.conflicts > 0 };
-}
+  const assignments: Record<string, string[]> = {};
+  for (const area of DUTY_AREAS) {
+    if (area.fixedOnly) {
+      const assigned = fixedMembers.filter((m) => m.fixedArea === area.id).map((m) => m.id);
+      if (assigned.length > 0) assignments[area.id] = assigned;
+    } else if (!area.optional || includeRooftop) {
+      assignments[area.id] = best?.assignments[area.id] ?? [];
+    }
+  }
 
+  // Fallback: if a fixed member points to a non-fixedOnly area, leave fixedAreas cleanly handled
+  for (const area of fixedAreas) {
+    if (!assignments[area.id]) assignments[area.id] = [];
+  }
+
+  return {
+    date,
+    assignments,
+    hadConflicts: (best?.conflicts ?? 0) > 0,
+    includeRooftop,
+  };
+}

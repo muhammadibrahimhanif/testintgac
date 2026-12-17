@@ -1,7 +1,14 @@
 "use client";
 
 import { Card } from "@/components/ui/card";
-import { STATUS_CYCLE, STATUS_LABEL, STATUS_SYMBOL, type Member, type StatusCode } from "@/lib/types";
+import {
+  STATUS_CYCLE,
+  STATUS_LABEL,
+  STATUS_SYMBOL,
+  UNRECORDED_SYMBOL,
+  type Member,
+  type StatusCode,
+} from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 function nextStatus(current: StatusCode | undefined): StatusCode | undefined {
@@ -37,9 +44,9 @@ export function MemberStatusList({
                 "flex h-9 min-w-[3.25rem] items-center justify-center rounded-xl px-2 text-[15px] font-semibold",
                 status ? "bg-muted" : "border border-dashed border-border text-muted-foreground"
               )}
-              aria-label={status ? STATUS_LABEL[status] : "Belum diisi"}
+              aria-label={status ? STATUS_LABEL[status] : "Kosong ()"}
             >
-              {status ? STATUS_SYMBOL[status] : "–"}
+              {status ? STATUS_SYMBOL[status] : UNRECORDED_SYMBOL}
             </span>
           </button>
         );

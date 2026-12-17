@@ -96,7 +96,7 @@ export function RecapGenerator({
             <div className="flex items-start gap-2 rounded-xl bg-primary-soft px-3 py-2 text-[12px] text-foreground">
               <AlertCircle size={14} className="mt-0.5 shrink-0" />
               <span>
-                {unrecorded} entri belum diisi pada rentang ini — akan ditulis sebagai ❌ di teks. Isi dulu di
+                {unrecorded} entri belum diisi pada rentang ini — akan ditulis sebagai () (kosong) di teks. Isi dulu di
                 daftar atas kalau perlu.
               </span>
             </div>

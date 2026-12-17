@@ -3,27 +3,36 @@ import type { ChecklistItemDef, DutyArea, LeadershipPeriod, Member, PrayerCatego
 export const APP_NAME = "IDN Academy";
 
 export const LEADERSHIP_PERIOD: LeadershipPeriod = {
-  start: "2026-07-18",
-  end: "2026-07-31",
+  start: "2026-12-19",
+  end: "2027-01-02",
 };
 
 export const DEFAULT_MEMBERS: Member[] = [
-  { id: "adly", name: "Adly" },
-  { id: "naufal", name: "Naufal" },
-  { id: "hilman", name: "Hilman" },
-  { id: "andryan", name: "Andryan" },
-  { id: "hanif", name: "Hanif" },
-  { id: "ridho", name: "Ridho" },
-  { id: "fajru", name: "Fajru" },
-  { id: "rizal", name: "Rizal" },
-  { id: "angga", name: "Angga" },
+  { id: "adly", name: "Adly", includePiket: true, includeIbadah: true },
+  { id: "noval", name: "Noval", includePiket: true, includeIbadah: true },
+  { id: "hilman", name: "Hilman", includePiket: true, includeIbadah: true },
+  { id: "andryan", name: "Andryan", includePiket: true, includeIbadah: true },
+  // Ketua periode 19 Des – 2 Jan tidak ikut piket harian
+  { id: "hanif", name: "Hanif", includePiket: false, includeIbadah: true },
+  { id: "ridho", name: "Ridho", includePiket: true, includeIbadah: true },
+  { id: "fajru", name: "Fajru", includePiket: true, includeIbadah: true },
+  { id: "rizal", name: "Rizal", includePiket: true, includeIbadah: true },
+  { id: "angga", name: "Angga", includePiket: true, includeIbadah: true },
+  { id: "yazid", name: "Yazid", includePiket: true, includeIbadah: true, fixedArea: "asrama" },
+  { id: "kahfi", name: "Kahfi", includePiket: true, includeIbadah: true },
+  // Anggota piket saja (tidak masuk laporan ibadah)
+  { id: "eko", name: "Eko", includePiket: true, includeIbadah: false },
+  { id: "rafif", name: "Rafif", includePiket: true, includeIbadah: false },
+  { id: "daffa", name: "Daffa", includePiket: true, includeIbadah: false },
+  { id: "farid", name: "Farid", includePiket: true, includeIbadah: false },
 ];
 
 export const DUTY_AREAS: DutyArea[] = [
-  { id: "asrama", name: "Asrama", capacity: 3 },
-  { id: "pantry-atas", name: "Pantry Atas", capacity: 1 },
-  { id: "meja-makan", name: "Meja Makan", capacity: 2 },
-  { id: "meja-belajar-bawah", name: "Meja Belajar Bawah", capacity: 3 },
+  { id: "pantry-atas", name: "Pantry Atas", weight: 4 },
+  { id: "meja-makan", name: "Meja Makan", weight: 3 },
+  { id: "meja-belajar", name: "Meja Belajar", weight: 3 },
+  { id: "rooftop", name: "Rooftop", weight: 3, optional: true },
+  { id: "asrama", name: "Asrama", weight: 0, fixedOnly: true },
 ];
 
 export const PRAYER_CATEGORIES: PrayerCategory[] = [
@@ -44,8 +53,8 @@ export const CHECKLIST_ITEMS: ChecklistItemDef[] = [
 ];
 
 export const STORAGE_KEYS = {
-  members: "idn-academy:members",
-  dutySchedule: "idn-academy:duty-schedule",
-  prayerRecords: "idn-academy:prayer-records",
-  checklist: "idn-academy:checklist",
+  members: "idn-academy:2026-12:members",
+  dutySchedule: "idn-academy:2026-12:duty-schedule",
+  prayerRecords: "idn-academy:2026-12:prayer-records",
+  checklist: "idn-academy:2026-12:checklist",
 } as const;

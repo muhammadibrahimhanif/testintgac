@@ -1,6 +1,13 @@
 import { DUTY_AREAS, PRAYER_CATEGORIES } from "./constants";
 import { dateRange, formatIndoDate, formatIndoRange } from "./date-utils";
-import { STATUS_SYMBOL, type DutyDayRecord, type Member, type PrayerRecords, type StatusCode } from "./types";
+import {
+  STATUS_SYMBOL,
+  UNRECORDED_SYMBOL,
+  type DutyDayRecord,
+  type Member,
+  type PrayerRecords,
+  type StatusCode,
+} from "./types";
 
 function nameOf(members: Member[], id: string): string {
   return members.find((m) => m.id === id)?.name ?? id;
@@ -8,22 +15,24 @@ function nameOf(members: Member[], id: string): string {
 
 /**
  * Reproduces:
- *   Piket 18 Juli 2026
+ *   Piket 19 Desember 2026
  *
- *   # Asrama
+ *   Pantry Atas: Adly, Noval, Hilman, Andryan, Ridho
  *
- *   * Angga
- *   ...
+ *   Meja Makan: Fajru, Rizal, Angga, Kahfi
+ *
+ *   Meja Belajar: Eko, Rafif, Daffa, Farid
+ *
+ *   Asrama: Yazid
  */
 export function formatDutyMessage(record: DutyDayRecord, members: Member[]): string {
   const lines: string[] = [`Piket ${formatIndoDate(record.date)}`, ""];
 
-  DUTY_AREAS.forEach((area, i) => {
-    lines.push(`# ${area.name}`, "");
-    for (const memberId of record.assignments[area.id] ?? []) {
-      lines.push(`* ${nameOf(members, memberId)}`);
-    }
-    if (i < DUTY_AREAS.length - 1) lines.push("");
+  const activeAreas = DUTY_AREAS.filter((area) => (record.assignments[area.id] ?? []).length > 0);
+  activeAreas.forEach((area, i) => {
+    const names = (record.assignments[area.id] ?? []).map((id) => nameOf(members, id));
+    lines.push(`${area.name}: ${names.join(", ")}`);
+    if (i < activeAreas.length - 1) lines.push("");
   });
 
   return lines.join("\n");
@@ -31,21 +40,14 @@ export function formatDutyMessage(record: DutyDayRecord, members: Member[]): str
 
 /**
  * Reproduces:
- *   Tanggal 18 - 20 Juli 2026
+ *   _LAPORAN HARIAN_
+ *   _19 - 25 Desember 2026_
  *
- *   * Sholat Subuh Berjamaah:
- *     Adly ✅✅✅
- *     ...
+ *   _Sholat Subuh Berjamaah:_
+ *   Adly (i)✅✅✅
+ *   ...
  *
- *   (i) izin
- *   (*) cuti
- *   ❌/✅
- *   👨‍🍳 dapur
- *
- * Days with no recorded status fall back to ❌ in the text (WhatsApp
- * readers only know the 5 documented symbols) — the UI warns separately
- * before copying if the selected range has unrecorded entries, so this
- * default is a deliberate, visible choice rather than a silent one.
+ *   _Keterangan:_ ✅=Hadir ❌=Tidak Hadir (i)=Izin #=Cuti ()=kosong 👨‍🍳=Dapur
  */
 export function formatPrayerMessage(
   startDate: string,
@@ -54,23 +56,28 @@ export function formatPrayerMessage(
   records: PrayerRecords
 ): string {
   const days = dateRange(startDate, endDate);
-  const lines: string[] = [`Tanggal ${formatIndoRange(startDate, endDate)}`, ""];
+  const ibadahMembers = members.filter((m) => m.includeIbadah);
+  const lines: string[] = [
+    "_LAPORAN HARIAN_",
+    `_${formatIndoRange(startDate, endDate)}_`,
+    "",
+  ];
 
   for (const category of PRAYER_CATEGORIES) {
-    lines.push(`* ${category.name}:`);
-    for (const member of members) {
+    lines.push(`_${category.name}:_`);
+    for (const member of ibadahMembers) {
       const icons = days
         .map((day) => {
           const status: StatusCode | undefined = records[day]?.[category.id]?.[member.id];
-          return status ? STATUS_SYMBOL[status] : "❌";
+          return status ? STATUS_SYMBOL[status] : UNRECORDED_SYMBOL;
         })
         .join("");
-      lines.push(`  ${member.name} ${icons}`);
+      lines.push(`${member.name} ${icons}`);
     }
     lines.push("");
   }
 
-  lines.push("(i) izin", "(*) cuti", "❌/✅", "👨\u200d🍳 dapur");
+  lines.push("_Keterangan:_ ✅=Hadir ❌=Tidak Hadir (i)=Izin #=Cuti ()=kosong 👨‍🍳=Dapur");
   return lines.join("\n");
 }
 
@@ -82,10 +89,11 @@ export function countUnrecorded(
   records: PrayerRecords
 ): number {
   const days = dateRange(startDate, endDate);
+  const ibadahMembers = members.filter((m) => m.includeIbadah);
   let count = 0;
   for (const day of days) {
     for (const category of PRAYER_CATEGORIES) {
-      for (const member of members) {
+      for (const member of ibadahMembers) {
         if (!records[day]?.[category.id]?.[member.id]) count++;
       }
     }

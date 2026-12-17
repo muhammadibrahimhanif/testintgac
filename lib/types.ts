@@ -5,12 +5,20 @@ export interface Member {
   id: string; // stable slug, e.g. "adly" — never shown to the user, safe to keep
   //           even if the display name is edited later.
   name: string;
+  includePiket: boolean; // false for Ketua while leading, so excluded from piket rotation
+  includeIbadah: boolean; // false for piket-only members
+  fixedArea?: string; // e.g. "asrama" — always assigned to this area when includePiket is true
 }
 
 export interface DutyArea {
   id: string;
   name: string;
-  capacity: number; // fixed number of people assigned per day
+  /** Relative weight used to compute daily capacity across active random areas. */
+  weight: number;
+  /** Optional area (e.g. Rooftop) that is only active on scheduled/toggled days. */
+  optional?: boolean;
+  /** Area filled only by members with matching fixedArea (e.g. Asrama -> Yazid). */
+  fixedOnly?: boolean;
 }
 
 export interface PrayerCategory {
@@ -27,9 +35,11 @@ export const STATUS_SYMBOL: Record<StatusCode, string> = {
   hadir: "✅",
   absen: "❌",
   izin: "(i)",
-  cuti: "(*)",
+  cuti: "#",
   dapur: "👨‍🍳",
 };
+
+export const UNRECORDED_SYMBOL = "()";
 
 export const STATUS_LABEL: Record<StatusCode, string> = {
   hadir: "Hadir",
@@ -44,6 +54,7 @@ export interface DutyDayRecord {
   date: string;
   assignments: Record<string, string[]>; // areaId -> memberId[]
   hadConflicts: boolean; // true if the "no repeat vs. yesterday" rule had to be relaxed somewhere
+  includeRooftop?: boolean;
 }
 export type DutySchedule = Record<string, DutyDayRecord>;
 

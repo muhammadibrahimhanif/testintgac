@@ -47,6 +47,8 @@ export default function IbadahPage() {
       .map(([date]) => date)
   );
 
+  const ibadahMembers = members.filter((m) => m.includeIbadah);
+
   return (
     <div className="flex flex-col gap-4 px-4">
       <AppHeader title="Ibadah" subtitle="Pantau kehadiran harian" />
@@ -67,14 +69,14 @@ export default function IbadahPage() {
       <CategorySelector value={categoryId} onChange={setCategoryId} />
 
       <MemberStatusList
-        members={members}
+        members={ibadahMembers}
         statuses={records[selectedDate]?.[categoryId] ?? {}}
         onCycle={handleCycle}
       />
 
       <RecapGenerator
         clampedToday={clampDate(today, LEADERSHIP_PERIOD.start, LEADERSHIP_PERIOD.end)}
-        members={members}
+        members={ibadahMembers}
         records={records}
       />
     </div>

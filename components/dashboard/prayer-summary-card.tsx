@@ -14,6 +14,7 @@ export function PrayerSummaryCard({
   records: PrayerRecords;
 }) {
   const todayRecords = records[today] ?? {};
+  const ibadahMembers = members.filter((m) => m.includeIbadah);
 
   return (
     <Link href="/ibadah">
@@ -27,12 +28,13 @@ export function PrayerSummaryCard({
         </div>
         <div className="grid grid-cols-2 gap-2">
           {PRAYER_CATEGORIES.map((cat) => {
-            const recorded = Object.keys(todayRecords[cat.id] ?? {}).length;
+            const catRecords = todayRecords[cat.id] ?? {};
+            const recorded = ibadahMembers.filter((m) => Boolean(catRecords[m.id])).length;
             return (
               <div key={cat.id} className="rounded-xl bg-muted px-2.5 py-2">
                 <p className="truncate text-[11px] font-medium text-muted-foreground">{cat.name}</p>
                 <p className="font-mono text-[13px] font-bold text-foreground">
-                  {recorded}/{members.length}
+                  {recorded}/{ibadahMembers.length}
                 </p>
               </div>
             );

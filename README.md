@@ -1,6 +1,6 @@
 # IDN Academy — Leader Dashboard
 
-Personal dashboard for the Ketua's leadership period (18–31 Juli 2026). Tracks piket
+Personal dashboard for the Ketua's leadership period (19 Desember 2026 – 2 Januari 2027). Tracks piket
 (duty roster), ibadah (prayer/study attendance), and a daily checklist, and generates
 WhatsApp-ready text for all of them. No login, no backend — everything lives in your
 browser's localStorage.
